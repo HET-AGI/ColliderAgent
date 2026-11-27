@@ -9,6 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-7c3aed)](https://claude.ai/code)
+[![Codex](https://img.shields.io/badge/Codex-compatible-111827)](https://developers.openai.com/codex/)
+[![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-compatible-4285f4)](https://github.com/google-gemini/gemini-cli)
 ![Status](https://img.shields.io/badge/status-beta-orange)
 
 > From a LaTeX Lagrangian to a publication-ready figure — fully automated.
@@ -25,7 +27,7 @@
 
 ## Overview
 
-Collider-Agent enables AI coding agents (Claude Code, Cursor, Windsurf, and more) to autonomously reproduce collider phenomenology results from physics papers. It combines specialized sub-agents and reusable skill modules that interface with standard HEP tools via the [Magnus](https://github.com/Rise-AGI/magnus) cloud platform — no local HEP software installation required.
+Collider-Agent enables AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Windsurf, and more) to autonomously perform collider phenomenology analyses driven by natural language, from a theoretical Lagrangian to final phenomenological outputs. It can also turn a research goal of a few lines, such as constructing New Physics models that explain an experimental anomaly or finding the collider signatures of a given New Physics model, into research targets and executable research plans, which it then carries out through the same pipeline. It combines specialized sub-agents and reusable skill modules that interface with standard HEP tools via the [Magnus](https://github.com/Rise-AGI/magnus) cloud platform — no local HEP software installation required.
 
 **Full pipeline, fully automated:**
 
@@ -46,6 +48,8 @@ Collider-Agent enables AI coding agents (Claude Code, Cursor, Windsurf, and more
 | ✅      | Delphes detector simulation                                                   |
 | ✅      | MadAnalysis5 normal mode analysis                                             |
 | ✅      | Multi-agent orchestration for full pipeline                                   |
+| ✅      | Research planning: construct New Physics models that explain an experimental anomaly |
+| ✅      | Research planning: identify the collider signatures of a given New Physics model |
 | ⬜      | MadAnalysis5 expert mode support                                              |
 | ⬜      | Fine-grained parameter tuning for Pythia and other packages                   |
 | ⬜      | More paper reproduction examples (contributions welcome!)                     |
@@ -55,8 +59,9 @@ Collider-Agent enables AI coding agents (Claude Code, Cursor, Windsurf, and more
 ### Prerequisites
 
 - [Claude Code](https://claude.ai/code) — recommended; provides full support for both sub-agents and skills
+- [Codex](https://developers.openai.com/codex/) or [Gemini CLI](https://github.com/google-gemini/gemini-cli) — full support for sub-agents and skills through the native adapters on the `codex-com` and `gemini-com` branches (see [Codex and Gemini CLI](#codex-and-gemini-cli))
   
-  > Other agents with skills support also work (skills only, no sub-agents): Cursor, Windsurf, Gemini CLI, Cline, Goose, Roo Code, and [more](#supported-agents-and-their-global-skills-paths)
+  > Other agents with skills support also work (skills only, no sub-agents): Cursor, Windsurf, Cline, Goose, Roo Code, and [more](#supported-agents-and-their-global-skills-paths)
 
 - Python 3.10+ (requires `magnus-sdk>=0.7.0`)
 
@@ -127,6 +132,26 @@ cp -r src/agents ~/.claude/agents
 cp -r src/skills ~/.claude/skills
 ```
 
+<a id="codex-and-gemini-cli"></a>
+
+For **Codex** and **Gemini CLI** (full support: sub-agents + skills), switch to the branch that carries the native adapter instead of copying files:
+
+```bash
+git switch codex-com    # Codex
+git switch gemini-com   # Gemini CLI (also includes the Codex adapter)
+```
+
+Then start the agent from the repository root. The adapters are project-scoped and tracked in the repository: skills are exposed through `.agents/skills/` (symlinks to `src/skills/`), sub-agents through `.codex/agents/` (Codex) or `.gemini/agents/` (Gemini CLI), and project instructions through `AGENTS.md` and `GEMINI.md`.
+
+> [!NOTE]
+> Gemini CLI loads custom sub-agents only when `experimental.enableAgents` is enabled; the branch's `.gemini/settings.json` already sets it. Project-level sub-agents must be acknowledged once in the interactive UI. For headless runs (`gemini -p`), install them at the user level first:
+> ```bash
+> mkdir -p ~/.gemini/agents && cp .gemini/agents/*.md ~/.gemini/agents/
+> ```
+
+> [!IMPORTANT]
+> The Codex and Gemini CLI adapters currently provide the four pipeline sub-agents (`model-generator`, `collider-simulator`, `event-analyzer`, `pheno-analyzer`). The research-planning sub-agent `research-architect` and its skills are available for Claude Code only for now.
+
 For **other agents** (skills only):
 
 ```bash
@@ -149,7 +174,7 @@ cp -r src/skills <skills-path>
 | Goose          | `~/.config/goose/skills/`     |
 | Roo Code       | `~/.roo/skills/`              |
 | OpenCode       | `~/.config/opencode/skills/`  |
-| Codex          | `~/.codex/skills/`            |
+| Codex          | `~/.agents/skills/`           |
 
 > [!TIP]
 > Project-scoped installation is also supported. Copy `src/skills/` into `.claude/skills/` (or the equivalent directory for your agent) at the root of your working directory to scope the skills to that project only.
@@ -248,11 +273,14 @@ The `paper-reproduction/` directory contains example prompts to reproduce figure
 ColliderAgent/
 ├── src/
 │   ├── agents/                        # Sub-agent definitions (Claude Code)
+│   │   ├── research-architect.md
 │   │   ├── model-generator.md
 │   │   ├── collider-simulator.md
 │   │   ├── event-analyzer.md
 │   │   └── pheno-analyzer.md
 │   └── skills/                        # Agent skill modules (all agents)
+│       ├── research-target-finder/
+│       ├── research-plan-generator/
 │       ├── feynrules-model-generator/
 │       ├── feynrules-model-validator/
 │       ├── ufo-generator/
@@ -270,13 +298,16 @@ ColliderAgent/
 └── README.md
 ```
 
+The Codex and Gemini CLI adapter files (`AGENTS.md`, `.codex/`, `GEMINI.md`, `.gemini/`, `.agents/skills/`) live on the `codex-com` and `gemini-com` branches.
+
 ## Sub-agents
 
 > [!NOTE]
-> Sub-agents are currently supported by Claude Code only. Users of other agents can use the skills directly via the agent's built-in skill invocation mechanism.
+> Claude Code loads the sub-agents from `src/agents/`. Codex and Gemini CLI load them from the adapters on the `codex-com` and `gemini-com` branches, which currently provide all sub-agents except `research-architect`. Users of other agents can use the skills directly via the agent's built-in skill invocation mechanism.
 
 | Agent                | Description                                       |
 | -------------------- | ------------------------------------------------- |
+| `research-architect` | Turns a high-level research goal into vetted research targets and pipeline-ready research plans |
 | `model-generator`    | LaTeX → FeynRules → UFO pipeline                  |
 | `collider-simulator` | MadGraph5 event generation with Pythia8 / Delphes |
 | `event-analyzer`     | MadAnalysis5 cut-flow and histogram analysis      |
@@ -286,12 +317,18 @@ ColliderAgent/
 
 | Skill                         | Description                                       |
 | ----------------------------- | ------------------------------------------------- |
+| `research-target-finder`      | Find and vet research targets (new or existing models) for a research goal, with literature verification |
+| `research-plan-generator`     | Turn a research target into a pipeline-ready research plan |
 | `feynrules-model-generator`   | Generate `.fr` model files from LaTeX Lagrangians |
 | `feynrules-model-validator`   | Validate `.fr` models via Mathematica checks      |
 | `ufo-generator`               | Export FeynRules models to UFO format             |
+| `calchep-generator`           | Export FeynRules models to CalcHEP format for CalcHEP / micrOMEGAs |
 | `madgraph-simulator`          | Run MadGraph5_aMC@NLO event generation            |
 | `madanalysis-analyzer`        | Perform cut-flow analysis and produce histograms  |
+| `micromegas-calculator`       | Compute dark matter relic density and direct / indirect detection observables with micrOMEGAs |
 | `pheno-pipeline-orchestrator` | Coordinate the end-to-end phenomenology pipeline  |
+| `reproduction-guide-generator` | Generate a self-contained reproduction package (`run_all.sh` + README) for a completed run |
+| `execution-summarizer`        | Summarize a completed run with prompt-to-code mapping tables and key results |
 | `magnus`                      | Interface with the Magnus cloud HEP platform      |
 
 ## Python Agent

@@ -8,6 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-7c3aed)](https://claude.ai/code)
+[![Codex](https://img.shields.io/badge/Codex-compatible-111827)](https://developers.openai.com/codex/)
+[![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-compatible-4285f4)](https://github.com/google-gemini/gemini-cli)
 ![Status](https://img.shields.io/badge/状态-beta-orange)
 
 > 从 LaTeX 拉格朗日量到可发表的图像——全流程自动化。
@@ -23,7 +25,7 @@
 
 ## 概述
 
-Collider-Agent 使 AI 编程智能体（Claude Code、Cursor、Windsurf 等）能够自主复现物理论文中的对撞机唯象学结果。它结合了专用子智能体与可复用技能模块，通过 [Magnus](https://github.com/Rise-AGI/magnus) 云平台与标准高能物理工具对接——**无需在本地安装任何 HEP 软件**。
+Collider-Agent 使 AI 编程智能体（Claude Code、Codex、Gemini CLI、Cursor、Windsurf 等）能够通过自然语言自主完成对撞机唯象分析，从理论拉格朗日量一直到最终的唯象学结果。它还能将寥寥数行的研究目标（例如根据实验反常构造新物理模型、寻找某个新物理模型的对撞机信号）转化为研究对象和可执行的研究计划，并沿同一流水线自动执行。它结合了专用子智能体与可复用技能模块，通过 [Magnus](https://github.com/Rise-AGI/magnus) 云平台与标准高能物理工具对接——**无需在本地安装任何 HEP 软件**。
 
 **完整流程，全程自动化：**
 
@@ -44,6 +46,8 @@ Collider-Agent 使 AI 编程智能体（Claude Code、Cursor、Windsurf 等）�
 | ✅ | Delphes 探测器模拟 |
 | ✅ | MadAnalysis5 普通模式分析 |
 | ✅ | 全流程多智能体编排 |
+| ✅ | 研究规划：根据实验反常构造新物理模型 |
+| ✅ | 研究规划：寻找给定新物理模型的对撞机信号 |
 | ⬜ | MadAnalysis5 专家模式支持 |
 | ⬜ | Pythia 等工具的精细参数调节 |
 | ⬜ | 更多论文复现示例（欢迎贡献！） |
@@ -53,8 +57,9 @@ Collider-Agent 使 AI 编程智能体（Claude Code、Cursor、Windsurf 等）�
 ### 前提条件
 
 - [Claude Code](https://claude.ai/code) — 推荐使用；完整支持子智能体与技能模块
+- [Codex](https://developers.openai.com/codex/) 或 [Gemini CLI](https://github.com/google-gemini/gemini-cli) — 通过 `codex-com` 和 `gemini-com` 分支上的原生适配，完整支持子智能体与技能模块（详见 [Codex 与 Gemini CLI](#codex-与-gemini-cli)）
 
-  > 其他支持技能的智能体也可使用（仅限技能，不含子智能体）：Cursor、Windsurf、Gemini CLI、Cline、Goose、Roo Code 等，[详见下表](#支持的智能体及其全局技能路径)
+  > 其他支持技能的智能体也可使用（仅限技能，不含子智能体）：Cursor、Windsurf、Cline、Goose、Roo Code 等，[详见下表](#支持的智能体及其全局技能路径)
 
 - Python 3.10+（需要 `magnus-sdk>=0.7.0`）
 
@@ -125,6 +130,26 @@ cp -r src/agents ~/.claude/agents
 cp -r src/skills ~/.claude/skills
 ```
 
+<a id="codex-与-gemini-cli"></a>
+
+对于 **Codex** 和 **Gemini CLI**（完整支持：子智能体 + 技能），无需复制文件，切换到带有原生适配的分支即可：
+
+```bash
+git switch codex-com    # Codex
+git switch gemini-com   # Gemini CLI（同时包含 Codex 适配）
+```
+
+然后在仓库根目录启动智能体。适配文件均为项目级配置并已纳入版本管理：技能通过 `.agents/skills/`（指向 `src/skills/` 的符号链接）提供，子智能体通过 `.codex/agents/`（Codex）或 `.gemini/agents/`（Gemini CLI）提供，项目说明分别位于 `AGENTS.md` 和 `GEMINI.md`。
+
+> [!NOTE]
+> Gemini CLI 仅在启用 `experimental.enableAgents` 时加载自定义子智能体，该分支的 `.gemini/settings.json` 已开启此项。项目级子智能体首次使用时需在交互界面中确认一次。若以无界面方式运行（`gemini -p`），需先将其安装到用户级目录：
+> ```bash
+> mkdir -p ~/.gemini/agents && cp .gemini/agents/*.md ~/.gemini/agents/
+> ```
+
+> [!IMPORTANT]
+> Codex 与 Gemini CLI 适配目前提供流水线的四个子智能体（`model-generator`、`collider-simulator`、`event-analyzer`、`pheno-analyzer`）。研究规划子智能体 `research-architect` 及其技能暂时仅支持 Claude Code。
+
 对于**其他智能体**（仅技能）：
 
 ```bash
@@ -147,7 +172,7 @@ cp -r src/skills <skills-path>
 | Goose | `~/.config/goose/skills/` |
 | Roo Code | `~/.roo/skills/` |
 | OpenCode | `~/.config/opencode/skills/` |
-| Codex | `~/.codex/skills/` |
+| Codex | `~/.agents/skills/` |
 
 > [!TIP]
 > 也支持项目级安装。将 `src/skills/` 复制到工作目录根目录下的 `.claude/skills/`（或对应智能体的目录），可将技能限定在该项目范围内使用。
@@ -236,11 +261,14 @@ claude -p "Execute the analysis following prompt.md"
 ColliderAgent/
 ├── src/
 │   ├── agents/                        # 子智能体定义（Claude Code）
+│   │   ├── research-architect.md
 │   │   ├── model-generator.md
 │   │   ├── collider-simulator.md
 │   │   ├── event-analyzer.md
 │   │   └── pheno-analyzer.md
 │   └── skills/                        # 智能体技能模块（适用于所有智能体）
+│       ├── research-target-finder/
+│       ├── research-plan-generator/
 │       ├── feynrules-model-generator/
 │       ├── feynrules-model-validator/
 │       ├── ufo-generator/
@@ -258,13 +286,16 @@ ColliderAgent/
 └── README.md
 ```
 
+Codex 与 Gemini CLI 的适配文件（`AGENTS.md`、`.codex/`、`GEMINI.md`、`.gemini/`、`.agents/skills/`）位于 `codex-com` 和 `gemini-com` 分支。
+
 ## 子智能体
 
 > [!NOTE]
-> 子智能体目前仅 Claude Code 支持。其他智能体的用户可直接通过各自的技能调用机制使用技能模块。
+> Claude Code 从 `src/agents/` 加载子智能体；Codex 和 Gemini CLI 从 `codex-com`、`gemini-com` 分支上的适配文件加载，目前提供除 `research-architect` 以外的全部子智能体。其他智能体的用户可直接通过各自的技能调用机制使用技能模块。
 
 | 智能体 | 功能描述 |
 | --- | --- |
+| `research-architect` | 将高层研究目标转化为经文献核实的研究对象和可由流水线直接执行的研究计划 |
 | `model-generator` | LaTeX → FeynRules → UFO 完整流程 |
 | `collider-simulator` | MadGraph5 事例产生（含 Pythia8 / Delphes） |
 | `event-analyzer` | MadAnalysis5 截断流与直方图分析 |
@@ -274,12 +305,18 @@ ColliderAgent/
 
 | 技能 | 功能描述 |
 | --- | --- |
+| `research-target-finder` | 从研究目标出发寻找并筛选研究对象（新模型或已有模型），并经文献核实 |
+| `research-plan-generator` | 将研究对象转化为可由流水线直接执行的研究计划 |
 | `feynrules-model-generator` | 从 LaTeX 拉格朗日量生成 `.fr` 模型文件 |
 | `feynrules-model-validator` | 通过 Mathematica 验证 `.fr` 模型 |
 | `ufo-generator` | 将 FeynRules 模型导出为 UFO 格式 |
+| `calchep-generator` | 将 FeynRules 模型导出为 CalcHEP 格式，供 CalcHEP / micrOMEGAs 使用 |
 | `madgraph-simulator` | 运行 MadGraph5_aMC@NLO 事例产生 |
 | `madanalysis-analyzer` | 执行截断流分析并生成直方图 |
+| `micromegas-calculator` | 用 micrOMEGAs 计算暗物质遗迹丰度及直接、间接探测观测量 |
 | `pheno-pipeline-orchestrator` | 协调端到端唯象学流程 |
+| `reproduction-guide-generator` | 为已完成的分析生成可独立复现的实验包（含 `run_all.sh` 与 README） |
+| `execution-summarizer` | 流水线结束后生成从提示词到代码的映射表和关键结果摘要 |
 | `magnus` | 与 Magnus 云端 HEP 平台交互 |
 
 ## Python Agent
